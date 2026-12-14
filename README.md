@@ -48,4 +48,4 @@ newest addition at the top even if someone retries an earlier save. A test
 now covers both a retry and removing a job before saving it again.
 
 I used OpenAI Codex to implement the API, JSON storage and page controls,
-write and run the tests, check the page in a browser and draft this README.
+write and run the tests.

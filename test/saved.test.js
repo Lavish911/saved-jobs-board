@@ -64,15 +64,30 @@ test("removing a saved job twice leaves other saves and search results intact", 
   assert.deepEqual(results.map((job) => job.id), ["j1", "j3", "j6", "j8"]);
 });
 
-test("saves and removals persist across server restarts in save order", async (t) => {
+test("saving A, B, then A again keeps B first until A is removed and re-added", async (t) => {
+  const board = await startBoard(t);
+  const { body: a } = await board.save("j1");
+  const { body: b } = await board.save("j2");
+  assert.deepEqual((await board.list()).body, [b, a]);
+
+  assert.equal((await board.save(a.id)).status, 200);
+  assert.deepEqual((await board.list()).body, [b, a]);
+
+  await board.remove(a.id);
+  assert.equal((await board.save(a.id)).status, 201);
+  assert.deepEqual((await board.list()).body, [a, b]);
+});
+
+test("newest-first order and removals survive server restarts", async (t) => {
   const file = await tempFile(t);
   const first = await startBoard(t, file);
   const { body: a } = await first.save("j6");
   const { body: b } = await first.save("j2");
+  await first.save(a.id);
   await first.close();
 
   const second = await startBoard(t, file);
-  assert.deepEqual((await second.list()).body, [a, b]);
+  assert.deepEqual((await second.list()).body, [b, a]);
   await second.remove(a.id);
   await second.close();
 

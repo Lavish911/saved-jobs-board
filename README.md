@@ -22,7 +22,7 @@ if you started with no saves.
 
 | Request | Result |
 | --- | --- |
-| `GET /api/saved` | `200` with full job records in save order, initially `[]` |
+| `GET /api/saved` | `200` with full job records, newest save first, initially `[]` |
 | `POST /api/saved` with `{"jobId":"j2"}` | Returns the job with `201` on first save or `200` if already saved |
 | `DELETE /api/saved/j2` | `204` with no body, including repeat removals of a known job |
 
@@ -40,9 +40,12 @@ This version has one shared list for one server process. Before opening it to
 multiple students, I would give each student a private list and test that one
 student cannot read or change another student's saves.
 
-## Tool use
+## My contribution and tool use
 
-I used OpenAI Codex to generate the saved-jobs code and tests, check the page
-in a browser and draft this README. Those checks led to a shorter search prompt
-on small screens and a fix that keeps keyboard focus in the saved list after
-a job is removed.
+I chose how the list should handle repeat saves. In the first version, saving
+A, then B, then A again showed **A, B**. I chose **B, A**. That keeps the
+newest addition at the top even if someone retries an earlier save. A test
+now covers both a retry and removing a job before saving it again.
+
+I used OpenAI Codex to implement the API, JSON storage and page controls,
+write and run the tests, check the page in a browser and draft this README.

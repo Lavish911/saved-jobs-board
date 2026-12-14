@@ -52,7 +52,8 @@ export function createApp({ savedFile } = {}) {
 
       if (req.method === "GET" && path === "/api/saved") {
         const [jobs, ids] = await Promise.all([loadJobs(), saved.readIds()]);
-        const savedJobs = [...ids].map((id) => findJob(jobs, id)).filter(Boolean);
+        // IDs are stored in insertion order. Show the latest addition first.
+        const savedJobs = [...ids].reverse().map((id) => findJob(jobs, id)).filter(Boolean);
         return sendJson(res, 200, savedJobs);
       }
 

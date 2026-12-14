@@ -73,7 +73,8 @@ async function changeSaved(job, remove, button) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ jobId: job.id }),
       });
-      saved.set(added.id, added);
+      // Match the newest-first order returned by GET /api/saved.
+      if (!saved.has(added.id)) saved = new Map([[added.id, added], ...saved]);
     }
     announce(`${job.title} ${remove ? "removed" : "saved"}.`);
   } catch {

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Internship board</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <h1>
+          <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+            <rect width="40" height="40" rx="11" fill="#a9efd4" stroke="none"/>
+            <path d="M15 14v-3h10v3M9 21q11 5 22 0M20 21v4"/>
+            <rect x="9" y="14" width="22" height="15" rx="3"/>
+          </svg>
+          Internship board
+        </h1>
+        <a class="jump" href="#saved">Saved (<span id="mobile-count">0</span>)</a>
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+          </svg>
+          <input id="search" type="search" aria-label="Search jobs"
+            placeholder="Title, company or place" />
+        </label>
+      </div>
+    </header>
+
+    <main class="container">
+      <section aria-labelledby="results-heading">
+        <h2 id="results-heading">
+          <span id="results-title">All jobs</span>
+          <span class="count" id="job-count"></span>
+        </h2>
+        <p id="results-message" role="status">Loading jobs…</p>
+        <ul id="jobs"></ul>
+      </section>
+
+      <section id="saved" aria-labelledby="saved-heading" tabindex="-1">
+        <h2 id="saved-heading">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 21V5q0-2 2-2h10q2 0 2 2v16l-7-5z"/>
+          </svg>
+          Saved jobs <span class="count" id="saved-count"></span>
+        </h2>
+        <p id="saved-message" role="status">Loading saved jobs…</p>
+        <div id="empty" hidden>
+          <svg width="110" height="86" viewBox="0 0 110 86" aria-hidden="true">
+            <circle cx="55" cy="43" r="40" fill="#e1f5ed" stroke="none"/>
+            <g transform="rotate(-10 55 43)">
+              <rect x="33" y="19" width="42" height="52" rx="5" fill="#b4e4d6"/>
+              <rect x="37" y="15" width="42" height="52" rx="5" fill="white"/>
+              <path d="M45 31h10M45 39h10M45 47h26M45 55h18"/>
+              <path d="M62 15h10v23l-5-4-5 4z" fill="#ffbc79"/>
+            </g>
+            <path d="M14 24h10m-5-5v10M87 57h10m-5-5v10M84 11l4-5m1 12 7-2"/>
+          </svg>
+          <h3>No saved jobs yet</h3>
+          <p>Select <strong>Save</strong> on a job to keep it here.</p>
+        </div>
+        <ul id="saved-jobs"></ul>
+        <a class="jump" href="#search">Back to jobs ↑</a>
+      </section>
+    </main>
+    <p id="notice" role="status"></p>
+
+    <template id="job">
+      <li>
+        <span class="initials" aria-hidden="true"></span>
+        <div class="details">
+          <h3></h3>
+          <p class="company"></p>
+          <p class="meta">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/>
+              <circle cx="12" cy="10" r="2.5"/>
+            </svg>
+            <span class="location"></span>
+            <span aria-hidden="true">·</span>
+            <span class="stipend"></span>
+          </p>
+        </div>
+        <button type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 21V5q0-2 2-2h10q2 0 2 2v16l-7-5z"/>
+          </svg>
+          <span></span>
+        </button>
+      </li>
+    </template>
+  </body>
+</html>

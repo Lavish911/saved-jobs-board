@@ -42,7 +42,7 @@ student cannot read or change another student's saves.
 
 ## Tool use
 
-OpenAI Codex wrote the saved-jobs API, file storage, interface changes, new
-tests and this README. The changes reuse the starter's job data, search
-functions and original tests. Codex also ran the tests and checked the page
-in a browser, then adjusted the mobile search field and keyboard focus after removal.
+I used OpenAI Codex to generate the saved-jobs code and tests, check the page
+in a browser and draft this README. Those checks led to a shorter search prompt
+on small screens and a fix that keeps keyboard focus in the saved list after
+a job is removed.

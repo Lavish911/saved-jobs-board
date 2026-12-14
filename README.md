@@ -1,47 +1,149 @@
-# Internship board
+# Internship Board
 
-Search eight fictional internships by title, company or location. **Save** adds
-a job to **Saved jobs** on the same page. **Remove** takes it off the list.
-**Undo** saves the last removed job again, even when a search hides its card.
-It stays available until the next save, removal or page reload.
+A simple internship board where students can search for opportunities, save jobs they are interested in, remove saved jobs and undo their most recent removal.
 
-## Run and test
+The main goal was to build something reliable and easy to use without introducing unnecessary complexity.
 
-Use Node.js 20 or newer. There are no packages to install.
+## Features
 
-- Run `npm start` in the project folder and open [localhost:3000](http://localhost:3000).
-- Run `npm test` in another terminal. Node's built-in tests use temporary files
-  and local servers, so your saved jobs stay intact.
+- Search internships by title, company or location.
+- Save jobs and view them in a separate section.
+- Remove saved jobs and undo the most recent removal.
+- Retain saved jobs after refreshing the page or restarting the server.
+- Prevent duplicate saves.
+- Display saved jobs in newest-first order.
+- Handle invalid requests and overlapping save operations.
+- Support desktop and mobile layouts.
 
-**Quick check** — Save **Frontend Developer Intern** in Pune and search for
-`remote`. Four results should appear, with the Pune job still saved. Remove it,
-select **Undo** and reload. The Pune job should appear once in **Saved jobs**.
+## How to run
 
-## API
+Requirements: Node.js 20 or newer.
 
-| Request | Result |
-| --- | --- |
-| `GET /api/saved` | `200` with full job records, newest save first, initially `[]` |
-| `POST /api/saved` with `{"jobId":"j2"}` | Returns the job with `201` on first save or `200` if already saved |
-| `DELETE /api/saved/j2` | `204` with no body, including repeat removals of a known job |
+No external dependencies or database setup are required.
 
-An unknown job ID returns `404` with `{"error":"Job not found"}`. Invalid JSON
-and missing, blank or non-string IDs return `400`. Bodies over 4 KB return `413`.
+Start the application:
 
-## Design and next step
+```bash
+npm start
+```
 
-The server stores only IDs in `saved.json`, so a stipend change in `jobs.json`
-also appears in saved jobs. A set prevents duplicates. Queuing file updates
-keeps simultaneous saves from overwriting each other.
+Open `http://localhost:3000` in your browser.
 
-One server process shares one list. Next, I would give each student a private
-list and test that other students cannot read or change it.
+Run the automated tests:
 
-## My contribution and tool use
+```bash
+npm test
+```
 
-I chose newest-first ordering. Saving A, B, then A again shows **B, A**
-because a retry leaves the order alone. Removing A and using **Undo** counts
-as a new save, so A returns to the top.
+## Technical approach
 
-I used OpenAI Codex to implement the API, JSON storage and page controls,
-write and run the tests.
+I chose vanilla JavaScript, HTML, CSS and Node.js because the requirements were straightforward. A frontend framework or external database would have added complexity that was not necessary for this particular application.
+
+The application is divided into three main parts:
+
+- **Frontend:** Handles search, user interactions, rendering and feedback.
+- **Backend:** Provides API endpoints for searching, saving and removing jobs.
+- **Storage:** Uses JSON files for the job catalogue and saved job IDs.
+
+Keeping these responsibilities separate makes the code easier to understand, test and modify.
+
+## Design decisions
+
+### Store IDs instead of complete job records
+
+The saved-jobs file stores only job IDs rather than duplicating the complete job information.
+
+This keeps the stored data small and avoids inconsistencies. For example, if a stipend changes in the original job catalogue, the saved section displays the updated information automatically.
+
+### Prevent duplicate saves
+
+Saved IDs are managed using a JavaScript `Set`. Saving the same job multiple times does not create duplicate entries.
+
+Repeated save and remove requests are also handled consistently by the API.
+
+### Handle simultaneous requests
+
+File-based storage can introduce problems when multiple requests attempt to update the same file.
+
+To address this, storage updates are queued so that each read-modify-write operation completes before the next one begins. The updated data is written to a temporary file and then renamed, reducing the risk of exposing partially written data.
+
+This approach is suitable for a single server process.
+
+### Keep search and saved jobs independent
+
+Searching for internships should not change the saved list. A student can search for remote opportunities while keeping previously saved internships from other locations.
+
+### Provide undo instead of confirmation dialogs
+
+Removing a saved job is a reversible action. An Undo option allows students to recover an accidentally removed job without interrupting every removal with a confirmation dialog.
+
+Undo remains available until the next successful save, removal or page reload.
+
+### Maintain predictable ordering
+
+Saved jobs appear in newest-first order. Saving an already saved job does not change its position. Removing and restoring a job counts as a new save.
+
+## API endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/jobs?q=remote` | Search internships |
+| GET | `/api/saved` | Retrieve saved internships |
+| POST | `/api/saved` | Save an internship |
+| DELETE | `/api/saved/:id` | Remove an internship |
+
+The API handles malformed JSON, missing or invalid job IDs, unknown jobs and oversized request bodies using appropriate HTTP status codes.
+
+## Testing
+
+The project includes 13 automated tests using Node.js's built-in test runner.
+
+The tests cover:
+
+- Loading the job catalogue.
+- Case-insensitive search.
+- Unknown job IDs.
+- Saving and removing jobs.
+- Duplicate save prevention.
+- Saved-job ordering.
+- Persistence across server restarts.
+- Restoring a removed job through the API.
+- Invalid and oversized requests.
+- Concurrent save operations.
+- Storage consistency.
+- Recovery after a failed storage update.
+
+API integration tests use temporary storage files and independent HTTP servers so they do not modify the application's actual saved data.
+
+### Manual verification steps
+
+1. Save the Frontend Developer Intern position in Pune.
+2. Search for `remote`.
+3. Confirm that four matching internships appear and the Pune internship remains saved.
+4. Remove the saved internship.
+5. Select Undo.
+6. Refresh the page and confirm that the internship appears exactly once in the saved list.
+
+The automated tests primarily cover backend behaviour. Browser interactions can be verified using the steps above.
+
+## Limitations and future improvements
+
+The current implementation uses a single shared saved-jobs list and is designed to run within one server process.
+
+For a production application, I would introduce individual user accounts and database-backed storage so each student has a private saved list.
+
+I would also add automated browser tests to cover the complete search, save, remove and undo workflow.
+
+I deliberately kept these additions outside the current implementation to maintain a manageable scope.
+
+## Tool usage and contribution
+
+I used OpenAI Codex to assist with implementing the API, JSON-based storage, frontend interactions and automated tests.
+
+My design contribution included choosing newest-first ordering and defining how repeated saves and restored jobs should behave.
+
+The implementation prioritises simplicity, predictable behaviour and testability rather than adding features that are not necessary for the task.
+
+## Data and privacy
+
+The application uses eight fictional internship listings. No real student records, personal contact details or sensitive personal information are included in the application data.

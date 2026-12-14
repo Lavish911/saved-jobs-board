@@ -120,6 +120,7 @@ button:disabled, button[aria-busy="true"] { opacity: 0.6; cursor: wait; }
   padding: 0;
 }
 #saved button:hover { text-decoration: underline; }
+#saved-message button { display: inline; min-height: 32px; color: var(--teal); text-decoration: underline; }
 #saved h3 { font-size: 1rem; }
 #results-message, #saved-message { margin-top: 16px; }
 #notice {

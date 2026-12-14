@@ -1,22 +1,21 @@
 # Internship board
 
-Search the eight fictional internships by title, company or location. Select
-**Save** to add a job to **Saved jobs** on the same page. Search only filters
-the main list. **Remove** takes a job off the saved list and enables **Save**
-again.
+Search eight fictional internships by title, company or location. **Save** adds
+a job to **Saved jobs** on the same page. **Remove** takes it off the list.
+**Undo** saves the last removed job again, even when a search hides its card.
+It stays available until the next save, removal or page reload.
 
 ## Run and test
 
 Use Node.js 20 or newer. There are no packages to install.
 
-- Run `npm start` from the folder containing `package.json`. Open [localhost:3000](http://localhost:3000).
-- Run `npm test` in another terminal. The tests use Node's built-in runner,
-  temporary files and local HTTP servers on free ports. They leave your saves alone.
+- Run `npm start` in the project folder and open [localhost:3000](http://localhost:3000).
+- Run `npm test` in another terminal. Node's built-in tests use temporary files
+  and local servers, so your saved jobs stay intact.
 
-To check the feature, save **Frontend Developer Intern** in Pune and search for
-`remote`. The four remote jobs should appear alongside the saved Pune job.
-Reload the page, remove the Pune job, then reload again. The list should be empty
-if you started with no saves.
+**Quick check** — Save **Frontend Developer Intern** in Pune and search for
+`remote`. Four results should appear, with the Pune job still saved. Remove it,
+select **Undo** and reload. The Pune job should appear once in **Saved jobs**.
 
 ## API
 
@@ -31,21 +30,18 @@ and missing, blank or non-string IDs return `400`. Bodies over 4 KB return `413`
 
 ## Design and next step
 
-The server creates `saved.json` on the first save. It stores only IDs, so a
-stipend change in `jobs.json` also appears in saved jobs. A set prevents
-duplicates. The server queues updates so two simultaneous saves cannot
-overwrite each other, then replaces the file in one rename.
+The server stores only IDs in `saved.json`, so a stipend change in `jobs.json`
+also appears in saved jobs. A set prevents duplicates. Queuing file updates
+keeps simultaneous saves from overwriting each other.
 
-This version has one shared list for one server process. Before opening it to
-multiple students, I would give each student a private list and test that one
-student cannot read or change another student's saves.
+One server process shares one list. Next, I would give each student a private
+list and test that other students cannot read or change it.
 
 ## My contribution and tool use
 
-I chose how the list should handle repeat saves. In the first version, saving
-A, then B, then A again showed **A, B**. I chose **B, A**. That keeps the
-newest addition at the top even if someone retries an earlier save. A test
-now covers both a retry and removing a job before saving it again.
+I chose newest-first ordering. Saving A, B, then A again shows **B, A**
+because a retry leaves the order alone. Removing A and using **Undo** counts
+as a new save, so A returns to the top.
 
 I used OpenAI Codex to implement the API, JSON storage and page controls,
 write and run the tests.

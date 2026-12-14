@@ -1,11 +1,13 @@
 const search = document.getElementById("search");
 const results = document.getElementById("jobs");
 const savedList = document.getElementById("saved-jobs");
+const savedMessage = document.getElementById("saved-message");
 const template = document.getElementById("job");
 const notice = document.getElementById("notice");
 const pending = new Set();
 let jobs = [];
 let saved;
+let lastRemoved;
 let noticeTimer;
 
 async function request(path, options) {
@@ -57,6 +59,15 @@ function renderSaved() {
   document.getElementById("empty").hidden = saved.size > 0;
   document.getElementById("saved-count").textContent = saved.size;
   document.getElementById("mobile-count").textContent = saved.size;
+
+  savedMessage.replaceChildren();
+  if (lastRemoved) {
+    const undo = document.createElement("button");
+    undo.textContent = "Undo";
+    undo.setAttribute("aria-label", `Undo removal of ${lastRemoved.title}`);
+    undo.addEventListener("click", () => changeSaved(lastRemoved, false, undo));
+    savedMessage.append(`${lastRemoved.title} removed. `, undo);
+  }
 }
 
 async function changeSaved(job, remove, button) {
@@ -67,6 +78,8 @@ async function changeSaved(job, remove, button) {
     if (remove) {
       await request(`/api/saved/${encodeURIComponent(job.id)}`, { method: "DELETE" });
       saved.delete(job.id);
+      lastRemoved = job;
+      notice.textContent = "";
     } else {
       const added = await request("/api/saved", {
         method: "POST",
@@ -75,8 +88,9 @@ async function changeSaved(job, remove, button) {
       });
       // Match the newest-first order returned by GET /api/saved.
       if (!saved.has(added.id)) saved = new Map([[added.id, added], ...saved]);
+      lastRemoved = null;
+      announce(`${job.title} saved.`);
     }
-    announce(`${job.title} ${remove ? "removed" : "saved"}.`);
   } catch {
     announce(`Could not ${remove ? "remove" : "save"} ${job.title}. Please try again.`);
   } finally {
@@ -121,15 +135,13 @@ async function showJobs() {
 }
 
 async function loadSaved() {
-  const message = document.getElementById("saved-message");
   try {
     const items = await request("/api/saved");
     saved = new Map(items.map((job) => [job.id, job]));
-    message.textContent = "";
     renderSaved();
     renderJobs();
   } catch {
-    message.textContent = "Could not load saved jobs. Reload the page to try again.";
+    savedMessage.textContent = "Could not load saved jobs. Reload the page to try again.";
   }
 }
 

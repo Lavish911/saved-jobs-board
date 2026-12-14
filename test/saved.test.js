@@ -78,6 +78,19 @@ test("saving A, B, then A again keeps B first until A is removed and re-added", 
   assert.deepEqual((await board.list()).body, [a, b]);
 });
 
+test("restoring the last removed job saves one copy across a restart", async (t) => {
+  const file = await tempFile(t);
+  const board = await startBoard(t, file);
+  const { body: job } = await board.save("j2");
+  await board.remove(job.id);
+  assert.deepEqual((await board.list()).body, []);
+
+  await board.save(job.id);
+  await board.close();
+  const reopened = await startBoard(t, file);
+  assert.deepEqual((await reopened.list()).body, [job]);
+});
+
 test("newest-first order and removals survive server restarts", async (t) => {
   const file = await tempFile(t);
   const first = await startBoard(t, file);
